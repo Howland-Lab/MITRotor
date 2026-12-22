@@ -244,6 +244,7 @@ class BEM:
         U = np.ones_like(self.geometry.mu_mesh) if U is None else U
         wdir = np.zeros_like(self.geometry.mu_mesh) if wdir is None else wdir
         an, aprime = result.x
+        avg_an = average(self.geometry, an)
         aero_props = self.aerodynamic_model(an, aprime, pitch, tsr, yaw, self.rotor, self.geometry, U, wdir, tilt = tilt)
         aero_props.F = self.tiploss_model(aero_props, pitch, tsr, yaw, self.rotor, self.geometry, tilt = tilt)
         avg_Ct = average(self.geometry, aero_props.C_x)
@@ -253,13 +254,12 @@ class BEM:
             # return single values as scalars
             pitch, tsr, yaw, tilt = [np.asarray(x).item() for x in (pitch, tsr, yaw, tilt)]
             u4, v4, w4 = [np.asarray(x).item() for x in (u4, v4, w4)]
+            avg_an = np.asarray(avg_an).item()
             # remove unneeded extra axis from Ntheta x Nr arrays
-            an = np.squeeze(an)
-            aprime = np.squeeze(aprime)
             self.geometry.theta_mesh = np.squeeze(self.geometry.theta_mesh)
             self.geometry.mu_mesh = np.squeeze(self.geometry.mu_mesh)
             for key, value in vars(aero_props).items():
                 if isinstance(value, np.ndarray):
                     setattr(aero_props, key, np.squeeze(value))
 
-        return BEMSolution(pitch, tsr, yaw, aero_props, self.geometry, result.converged, result.niter, u4, v4, tilt = tilt, w4 = w4, an = aero_props.an)
+        return BEMSolution(pitch, tsr, yaw, aero_props, self.geometry, result.converged, result.niter, u4, v4, tilt = tilt, w4 = w4, an = avg_an)
