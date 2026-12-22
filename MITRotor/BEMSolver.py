@@ -45,7 +45,8 @@ class BEMSolution:
     u4: float
     v4: float
     tilt: float = 0.0
-    w4: float = 0
+    w4: float = 0.0
+    an: float = 0.0
 
     def a(self, grid: Literal["sector", "annulus", "rotor"] = "rotor"):
         return average(self.geom, self.aero_props.an, grid)
@@ -171,7 +172,7 @@ class BEM:
         X, Y, Z = self.geometry.cartesian(yaw, tilt)
         return X, Y, Z
     
-    def pre_process(self, pitch, tsr, yaw = 0, tilt = 0, **kwargs):
+    def pre_process(self, pitch, tsr, yaw=0, U=None, wdir=None, tilt=0.0, **kwargs):
         pitch, tsr = np.asarray(pitch), np.asarray(tsr)
         yaw, tilt = np.asarray(yaw), np.asarray(tilt)
         self.scalar_inputs = (pitch.ndim == 0) & (tsr.ndim == 0) & (yaw.ndim == 0) & (tilt.ndim == 0)
@@ -261,4 +262,4 @@ class BEM:
                 if isinstance(value, np.ndarray):
                     setattr(aero_props, key, np.squeeze(value))
 
-        return BEMSolution(pitch, tsr, yaw, aero_props, self.geometry, result.converged, result.niter, u4, v4, tilt = tilt, w4 = w4)
+        return BEMSolution(pitch, tsr, yaw, aero_props, self.geometry, result.converged, result.niter, u4, v4, tilt = tilt, w4 = w4, an = aero_props.an)
